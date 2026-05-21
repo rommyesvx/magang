@@ -169,7 +169,7 @@
             <div class="modal-content text-center p-4">
                 <i class="bi bi-check-circle text-success fs-1 mb-3"></i>
                 <h5>Lamaran Berhasil Dikirim!</h5>
-                <p class="text-muted small mb-3">Terima kasih sudah mengirimkan lamaran magang. Kami akan menghubungi Anda melalui email jika lolos tahap seleksi administrasi.</p>
+                <p class="text-muted small mb-3">Terima kasih sudah mengirimkan lamaran magang. Kami akan menghubungi Anda melalui kontak WhatsApp resmi jika lolos tahap seleksi administrasi.</p>
                 <div class="d-grid">
                     <a href="/joblist" class="btn btn-primary">Kembali ke Daftar Lowongan</a>
                 </div>
