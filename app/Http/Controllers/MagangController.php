@@ -79,7 +79,6 @@ class MagangController extends Controller
             'file_cv' => $cvPath,
             'file_surat_rekomendasi' => $suratPath,
             'file_foto' => $fotoPath,
-            'file_ktm' => $ktmPath, // Bisa null
             'file_ktp' => $ktpPath, // Bisa null
             'link_porto' => $request->link, // Bisa null
         ]);

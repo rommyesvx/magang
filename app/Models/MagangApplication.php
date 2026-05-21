@@ -27,7 +27,6 @@ class MagangApplication extends Model
         'file_cv', 
         'file_surat_rekomendasi', 
         'file_foto', 
-        'file_ktm', 
         'file_ktp', 
         'link_porto'
     ]; 

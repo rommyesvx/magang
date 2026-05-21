@@ -1,4 +1,5 @@
 /* === STYLE DASAR === */
+<<<<<<< HEAD
 body {
   font-family: 'Poppins', sans-serif;
   background-color: #f8f9fa;
@@ -19,6 +20,37 @@ body {
   justify-content: center;
   }
   
+=======
+html, body {
+  /* Mencegah scroll ke samping akibat animasi AOS atau margin negatif Bootstrap */
+  overflow-x: hidden; 
+  width: 100%;
+  position: relative;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #f8f9fa;
+}
+
+/* ... (lanjut ke style logo dll) */
+  
+  .logo {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  }
+  
+  /* === HIGHLIGHT BERITA === */
+  .highlight {
+  background-color: #0d6efd;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  }
+  
+>>>>>>> f273ed9042143d4bcb55b63a7cd5a36423fc3525
   /* === KOTAK BERITA === */
   .news-box {
   background-color: #dee2e6;
@@ -279,7 +311,10 @@ body {
   }
 
   .badge-scroll-container {
+<<<<<<< HEAD
     max-width: 100%;
+=======
+>>>>>>> f273ed9042143d4bcb55b63a7cd5a36423fc3525
     /* Mengizinkan scroll ke samping */
     overflow-x: auto;
     
