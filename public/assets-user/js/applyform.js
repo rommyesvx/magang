@@ -1,205 +1,326 @@
-// applyform.js
-// Handle form submission, validation, and data from query string
-
 document.addEventListener("DOMContentLoaded", () => {
+    
+    // 1. Inisialisasi Popover & Setup Parameter
+    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'))
+    popoverTriggerList.map(function (popoverTriggerEl) { return new bootstrap.Popover(popoverTriggerEl) });
+
     const urlParams = new URLSearchParams(window.location.search);
-    const posisiParam = urlParams.get("posisi");
-    const posisiStorage = localStorage.getItem("posisiDilamar");
-    const posisiInput = document.getElementById("posisi");
-    if (posisiParam) {
-        posisiInput.value = decodeURIComponent(posisiParam);
-    } else if (posisiStorage) {
-        posisiInput.value = posisiStorage;
-    }
-
-    const departemenStorage = localStorage.getItem("departemenTujuan");
-    const departemenInput = document.getElementById("departemen");
-
-    // LOGIKA UNTUK DEPARTEMEN
-    if (departemenStorage) {
-        // 1. Set nilai input departemen dari localStorage
-        departemenInput.value = departemenStorage; 
-    }
+    const setInputValue = (id, paramName, storageName) => {
+        const el = document.getElementById(id);
+        if(!el) return;
+        const val = urlParams.get(paramName) || localStorage.getItem(storageName);
+        if (val) el.value = decodeURIComponent(val);
+    };
+    setInputValue("posisi", "posisi", "posisiDilamar");
+    setInputValue("lowongan_id", "lowongan_id", "lowongan_id");
+    setInputValue("departemen", "departemen", "departemenTujuan");
 
     const form = document.getElementById("applyForm");
-
     const inputFoto = document.getElementById("foto");
-        const feedbackFoto = document.getElementById("foto-feedback");
-        
-        // Toleransi: Sedikit penyimpangan rasio diperbolehkan (misalnya 0.74 hingga 0.76)
-        const RASIO_3X4 = 0.75; // 3 dibagi 4
-        const TOLERANSI = 0.01;
+    const feedbackFoto = document.getElementById("foto-feedback");
 
-        const validateFotoRasio = (file) => {
-            return new Promise((resolve) => {
-                if (!file) {
-                    resolve(true); // Jika tidak ada file, anggap valid (validasi required akan menangani ini)
-                    return;
-                }
-    
-                const img = new Image();
-                const reader = new FileReader();
-    
-                reader.onload = (e) => {
-                    img.onload = () => {
-                        const width = img.width;
-                        const height = img.height;
-                        
-                        // Rasio = Lebar / Tinggi
-                        // Untuk foto 3x4, rasionya 3/4 = 0.75
-                        const rasioAktual = width / height;
-    
-                        // Cek apakah rasio aktual berada dalam rentang toleransi
-                        if (rasioAktual >= RASIO_3X4 - TOLERANSI && rasioAktual <= RASIO_3X4 + TOLERANSI) {
-                            resolve(true); // Rasio valid
-                        } else {
-                            // Jika rasio salah (misalnya, 4x3 atau 1:1)
-                            resolve(false); // Rasio tidak valid
-                        }
-                    };
-                    img.src = e.target.result;
+    // 2. Fungsi Validasi Foto Rasio
+    const validateFotoRasio = (file) => {
+        return new Promise((resolve) => {
+            if (!file) { resolve(true); return; }
+            const img = new Image();
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                img.src = e.target.result;
+                img.onload = () => {
+                    const rasio = img.width / img.height;
+                    resolve(rasio >= 0.70 && rasio <= 0.82);
                 };
-                reader.readAsDataURL(file);
-            });
-        };
+            };
+            reader.readAsDataURL(file);
+        });
+    };
 
-        if (inputFoto) {
-            inputFoto.addEventListener('change', async function() {
-                const file = this.files[0];
-                
-                // Atur pesan feedback kembali ke default
-                feedbackFoto.textContent = "Rasio foto harus 3x4. Silakan unggah ulang.";
-    
-                if (file) {
-                    const isValid = await validateFotoRasio(file);
-                    
-                    if (!isValid) {
-                        // Set custom validity untuk memicu validasi Bootstrap
-                        this.setCustomValidity("Rasio foto salah.");
-                        this.classList.add('is-invalid'); // Tambah kelas error secara manual
-                    } else {
-                        // Reset custom validity jika valid
-                        this.setCustomValidity(""); 
-                        this.classList.remove('is-invalid'); // HAPUS tanda komentar di sini
-                    }
-                } else {
-                    this.setCustomValidity(""); // Clear jika file dihapus
-                    this.classList.remove('is-invalid'); // Pastikan error hilang jika file dihapus
-                }
-
-                // --- BAGIAN INI DIHAPUS ---
-                // PENTING: Memicu validasi form agar pesan invalid-feedback muncul segera
-                // form.classList.add('was-validated'); 
-                // --------------------------
-            });
-        }
-
+    // 3. Hitung Durasi
     const inputMulai = document.getElementById("mulai");
-        const inputSelesai = document.getElementById("selesai");
-        const inputDurasi = document.getElementById("durasi");
-        
-        // Rata-rata hari dalam sebulan: 365.25 / 12 = ~30.44
-        const AVERAGE_DAYS_IN_MONTH = 31.44;
+    const inputSelesai = document.getElementById("selesai");
+    const inputDurasi = document.getElementById("durasi");
 
-        // === DEKLARASI BATAS MINIMAL DAN MAKSIMAL DURASI ===
-        const MIN_DURASI = 3; 
-        const MAX_DURASI = 12;
-
-        const hitungDurasi = () => {
-            const tglMulai = new Date(inputMulai.value);
-            const tglSelesai = new Date(inputSelesai.value);
-            
-            // Pastikan kedua tanggal terisi dan tanggal selesai TIDAK sebelum tanggal mulai
-            if (inputMulai.value && inputSelesai.value && tglSelesai >= tglMulai) {
-                
-                // 1. Hitung selisih waktu dalam milidetik
-                const diffTime = Math.abs(tglSelesai - tglMulai);
-                
-                // Karena kita ingin perhitungan inklusif (dari hari pertama hingga hari terakhir), 
-                // kita tambahkan satu hari (86400000 ms) ke selisih waktu.
-                // Contoh: 1 Des ke 1 Jan (31 hari) akan terhitung 31 hari penuh.
-                const totalDurationTime = diffTime + (1000 * 60 * 60 * 24); 
-                
-                // 2. Konversi milidetik ke hari
-                const diffDays = Math.ceil(totalDurationTime / (1000 * 60 * 60 * 24));
-                
-                // 3. Konversi hari ke bulan dan bulatkan ke atas (ceil)
-                // Ini memastikan 1-31 hari = 1 bulan, 32-60 hari = 2 bulan, dst.
-                const durasiBulan = Math.ceil(diffDays / AVERAGE_DAYS_IN_MONTH);
-
-                // Update kolom durasi
-                inputDurasi.value = durasiBulan;
-
-                // === 4. VALIDASI BATAS MINIMAL DAN MAKSIMAL (JavaScript) ===
-                if (durasiBulan < MIN_DURASI) {
-                    // Tampilkan pesan kesalahan atau tandai sebagai tidak valid
-                    inputDurasi.setCustomValidity(`Durasi minimal magang adalah ${MIN_DURASI} bulan.`);
-                    inputDurasi.classList.add("is-invalid");
-                } else if (durasiBulan > MAX_DURASI) {
-                    inputDurasi.setCustomValidity(`Durasi maksimal magang adalah ${MAX_DURASI} bulan.`);
-                    inputDurasi.classList.add("is-invalid");
-                } else {
-                    // Hapus custom validity jika sudah valid
-                    inputDurasi.setCustomValidity("");
-                    inputDurasi.classList.remove("is-invalid");
-                }
-
-            } else {
-                // Reset jika input belum lengkap atau tanggal tidak valid
-                inputDurasi.value = "";
-                inputDurasi.setCustomValidity(""); // Pastikan validasi direset
-                inputDurasi.classList.remove("is-invalid");
+    const hitungDurasi = () => {
+        if (inputMulai.value && inputSelesai.value) {
+            const start = new Date(inputMulai.value);
+            const end = new Date(inputSelesai.value);
+            if (end >= start) {
+                const diffTime = Math.abs(end - start);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                inputDurasi.value = Math.ceil(diffDays / 30);
             }
-        };
-
+        }
+    };
+    if(inputMulai && inputSelesai) {
         inputMulai.addEventListener("change", hitungDurasi);
         inputSelesai.addEventListener("change", hitungDurasi);
+    }
 
+    // ============================================================
+    // 6. VALIDASI REAL-TIME
+    // ============================================================
+
+    // A. Validasi Text
+    const setupRealtimeTextValidation = (id, regex, errorMsg) => {
+        const input = document.getElementById(id);
+        const feedback = document.getElementById(`error-${id}`);
         
+        if (input) {
+            input.addEventListener('input', function() {
+                const val = this.value;
+                if (val === "") {
+                    this.classList.remove('is-invalid', 'is-valid');
+                } else if (!regex.test(val)) {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                    if(feedback) feedback.textContent = errorMsg;
+                } else {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                }
+            });
+        }
+    };
 
-    form.addEventListener("submit", async (event) => {
-        if (!form.checkValidity()) {
-            event.preventDefault();
+    setupRealtimeTextValidation('nim', /^[0-9]{8,15}$/, 'NIM/NISN harus berupa angka 8-15 digit.');
+    setupRealtimeTextValidation('telepon', /^[0-9]{10,15}$/, 'Nomor WA harus berupa angka 10-15 digit.');
+    setupRealtimeTextValidation('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Format email tidak valid.');
+
+    // B. Validasi File
+    const setupRealtimeFileValidation = (id, allowedExts, maxSizeMB = 2) => {
+        const input = document.getElementById(id);
+        const feedback = document.getElementById(`error-${id}`);
+
+        if (input) {
+            input.addEventListener('change', function() {
+                const file = this.files[0];
+                this.classList.remove('is-invalid', 'is-valid'); 
+
+                if (file) {
+                    if (file.size > maxSizeMB * 1024 * 1024) {
+                        this.classList.add('is-invalid');
+                        if(feedback) feedback.textContent = `Ukuran file terlalu besar (Maksimal ${maxSizeMB}MB).`;
+                        this.value = ""; 
+                        return;
+                    }
+                    const fileName = file.name.toLowerCase();
+                    const isValidExt = allowedExts.some(ext => fileName.endsWith(ext));
+
+                    if (!isValidExt) {
+                        this.classList.add('is-invalid');
+                        if(feedback) feedback.textContent = `Format file salah. Harap upload: ${allowedExts.join(', ')}`;
+                        this.value = ""; 
+                        return;
+                    }
+                    this.classList.add('is-valid');
+                }
+            });
+        }
+    };
+
+    setupRealtimeFileValidation('cv', ['.pdf']);
+    setupRealtimeFileValidation('surat', ['.pdf']);
+    setupRealtimeFileValidation('ktp', ['.pdf', '.jpg', '.jpeg', '.png']);
+    setupRealtimeFileValidation('ktm', ['.jpg', '.jpeg', '.png']);
+
+    // C. Validasi Khusus Foto
+    if (inputFoto) {
+        inputFoto.addEventListener('change', async function() {
+            const file = this.files[0];
+            this.classList.remove('is-invalid', 'is-valid');
+
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    this.classList.add('is-invalid');
+                    feedbackFoto.textContent = "Ukuran foto terlalu besar (Maksimal 2MB).";
+                    this.value = "";
+                    return;
+                }
+                const allowed = ['.jpg', '.jpeg', '.png'];
+                const fileName = file.name.toLowerCase();
+                if (!allowed.some(ext => fileName.endsWith(ext))) {
+                    this.classList.add('is-invalid');
+                    feedbackFoto.textContent = "Format foto harus JPG atau PNG.";
+                    this.value = "";
+                    return;
+                }
+                const isValidRasio = await validateFotoRasio(file);
+                if (!isValidRasio) {
+                    this.classList.add('is-invalid');
+                    feedbackFoto.textContent = "Rasio foto tidak sesuai (Harus 3x4 Potrait).";
+                } else {
+                    this.classList.add('is-valid');
+                }
+            }
+        });
+    }
+
+    // 4. Logic Tombol "Kirim Lamaran" (Validasi Awal)
+    if (form) {
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault(); 
             event.stopPropagation();
-        }
-        form.classList.add('was-validated');
+            form.classList.add('was-validated'); 
 
-        // // Validasi data diri
-        // const requiredFields = ["nama", "nim", "univ", "jurusan", "email", "telepon", "departemen", "mulai", "selesai", "durasi", "cv", "transkrip", "surat", "ktp", "foto", "ktm"];
-        // let valid = true;
+            if (!form.checkValidity()) {
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
 
-        requiredFields.forEach(id => {
-        const field = document.getElementById(id);
-        if (!field.value) {
-            field.classList.add("is-invalid");
-            valid = false;
-        } else {
-            field.classList.remove("is-invalid");
-        }
+            const manualInvalid = form.querySelector('.is-invalid');
+            if (manualInvalid) {
+                manualInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            if (inputFoto && inputFoto.files[0]) {
+                const isFotoValid = await validateFotoRasio(inputFoto.files[0]);
+                if (!isFotoValid) {
+                    inputFoto.classList.add('is-invalid');
+                    feedbackFoto.textContent = "Rasio foto harus 3x4 (Potrait).";
+                    inputFoto.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+
+            const consentModalEl = document.getElementById('consentModal');
+            if(consentModalEl) {
+                const consentModal = new bootstrap.Modal(consentModalEl);
+                consentModal.show();
+            }
+        });
+    }
+
+    // 5. Logic Tombol "Kirim Final" (BACKGROUND SUBMIT)
+    const agreeCheck = document.getElementById('agreeCheck');
+    const btnFinalSubmit = document.getElementById('btnFinalSubmit');
+    
+    // DEFINISI VARIABEL YANG MENYEBABKAN ERROR KITA PINDAHKAN KE SINI (Global Scope dalam DOMContentLoaded)
+    const consentModalEl = document.getElementById('consentModal'); 
+
+    if(agreeCheck && btnFinalSubmit){
+        agreeCheck.addEventListener('change', function() {
+            if (this.checked) {
+                btnFinalSubmit.removeAttribute('disabled');
+                btnFinalSubmit.classList.remove('disabled-btn');
+            } else {
+                btnFinalSubmit.setAttribute('disabled', 'true');
+                btnFinalSubmit.classList.add('disabled-btn');
+            }
         });
 
-        if (!valid) {
-        alert("Harap lengkapi semua kolom yang wajib diisi.");
-        return;
-        }
+        btnFinalSubmit.addEventListener('click', function() {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mengirim...';
+            this.disabled = true;
 
-        const fotoFile = inputFoto.files[0];
-        if (fotoFile) {
-            const isFotoValid = await validateFotoRasio(fotoFile);
-            if (!isFotoValid) {
-                event.preventDefault();
-                event.stopPropagation();
-                // Set ulang validitas agar pesan error muncul
-                inputFoto.setCustomValidity("Rasio foto salah.");
-                form.classList.add('was-validated');
-                return; 
-            } else {
-                inputFoto.setCustomValidity(""); // Pastikan valid jika berhasil
-            }
-        }
+            const formData = new FormData(form);
 
-        // Reset form setelah submit
-        form.reset();
-    });
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    // Header ini PENTING agar Laravel membalas error Validasi sebagai JSON
+                    // bukan redirect halaman.
+                    'X-Requested-With': 'XMLHttpRequest', 
+                    'Accept': 'application/json'
+                }
+            })
+            .then(async response => {
+                // Cek jika respon sukses (200) atau error (422/500)
+                const data = await response.json().catch(() => ({}));
+                
+                if (!response.ok) {
+                    // Jika Error Validasi (422)
+                    if (response.status === 422) {
+                        let errorMsg = "Mohon periksa inputan Anda:\n";
+                        if(data.errors) {
+                            for (const [key, msgs] of Object.entries(data.errors)) {
+                                errorMsg += `- ${msgs[0]}\n`;
+                            }
+                        }
+                        throw new Error(errorMsg);
+                    }
+                    // Jika Error Server Lain
+                    throw new Error(data.message || 'Terjadi kesalahan pada server.');
+                }
+                
+                return data; // Jika sukses, lanjut ke .then berikutnya
+            })
+            .then(data => {
+                // === SUKSES ===
+                if (consentModalEl) {
+                    const consentModal = bootstrap.Modal.getInstance(consentModalEl);
+                    if (consentModal) consentModal.hide();
+                }
+
+                const successModalEl = document.getElementById('successModal');
+                if(successModalEl){
+                    const successModal = new bootstrap.Modal(successModalEl, {
+                        backdrop: 'static', keyboard: false
+                    });
+                    successModal.show();
+                }
+
+                form.reset();
+                form.classList.remove('was-validated');
+                document.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+                    el.classList.remove('is-valid', 'is-invalid');
+                });
+
+                btnFinalSubmit.setAttribute('disabled', 'true');
+                btnFinalSubmit.classList.add('disabled-btn');
+                agreeCheck.checked = false;
+                this.innerHTML = originalText;
+                
+                // Isi ulang data lowongan
+                setInputValue("posisi", "posisi", "posisiDilamar");
+                setInputValue("lowongan_id", "lowongan_id", "lowongan_id");
+                setInputValue("departemen", "departemen", "departemenTujuan");
+            })
+            .catch(error => {
+                // === ERROR ===
+                console.error('Error:', error);
+                
+                // Tampilkan pesan error ASLI dari Laravel
+                alert(error.message); 
+                
+                this.innerHTML = originalText;
+                this.disabled = false;
+                
+                if (consentModalEl) {
+                    const consentModal = bootstrap.Modal.getInstance(consentModalEl);
+                    if (consentModal) consentModal.hide();
+                }
+            });
+        });
+    }
+
+    // ============================================================
+    // 7. LOGIKA TOMBOL RESET (CUSTOM FIX)
+    // ============================================================
+    const btnReset = document.querySelector('button[type="reset"]');
+    
+    if (btnReset && form) {
+        btnReset.addEventListener('click', function(e) {
+            e.preventDefault(); 
+
+            form.reset();
+
+            form.classList.remove('was-validated'); 
+            
+            const inputs = form.querySelectorAll('.form-control, .form-select');
+            inputs.forEach(input => {
+                input.classList.remove('is-valid', 'is-invalid'); 
+            });
+
+            if(feedbackFoto) feedbackFoto.textContent = "Rasio foto harus 3x4. Silakan unggah ulang."; 
+
+            setInputValue("posisi", "posisi", "posisiDilamar");
+            setInputValue("lowongan_id", "lowongan_id", "lowongan_id");
+            setInputValue("departemen", "departemen", "departemenTujuan");
+        });
+    }
 });
-

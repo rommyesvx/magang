@@ -9,12 +9,12 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0"> 
     <title>Formulir Lamaran Magang - Biro Umum dan Pengadaan Barang dan Jasa</title>
-    
+    <link rel="icon" type="image/x-icon" href="{{ asset('assets-user/images/logo.png') }}">
     <!-- Bootstrap -->
-    <link rel="stylesheet" href="assets-user/bootstrap/bootstrap-5.0.2-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ asset('assets-user/bootstrap/bootstrap-5.0.2-dist/css/bootstrap.min.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets-user/css/applyform.css">
+    <link rel="stylesheet" href="{{ asset('assets-user/css/applyform.css') }}?v=1.0.2">
 </head>
 
 <body>
@@ -29,22 +29,25 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h5 class="mb-4 fw-semibold text-primary">Isi Data Diri dan Dokumen</h5>
-                <form method="POST" action="{{ route('apply.submit') }}" id="applyForm" enctype="multipart/form-data" >
-                @csrf
-                    <!-- Data pribadi -->
+                <form method="POST" action="{{ route('apply.submit') }}" id="applyForm" enctype="multipart/form-data" novalidate>
+                    @csrf
+                    <input type="hidden" id="lowongan_id" name="lowongan_id">
+                    
                     <h6 class="mb-3 text-secondary">Data Pribadi</h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="nama" name="nama"required>
+                            <input type="text" class="form-control" id="nama" name="nama" required>
                         </div>
+                        
                         <div class="col-md-6">
-                            <label class="form-label">NIM / No. Induk <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="nim" name="nim" required inputmode="numeric" pattern="[0-9]{8,15}" title="NIM/No. Induk harus berupa angka dengan panjang antara 8 hingga 15 digit."> 
-                            <div class="invalid-feedback">
-                                NIM/No. Induk harus berupa angka dengan panjang antara 8 hingga 15 digit.
+                            <label class="form-label">NIM / NISN <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="nim" name="nim" required inputmode="numeric" placeholder="Contoh: 12345678"> 
+                            <div class="invalid-feedback" id="error-nim">
+                                NIM harus berupa angka (8-15 digit).
                             </div>
                         </div>
+
                         <div class="col-md-6">
                             <label class="form-label">Universitas / Sekolah <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="univ" name="univ" required>
@@ -56,16 +59,35 @@
 
                         <div class="col-md-6">
                             <label class="form-label">Email Aktif <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" id="email" name="email" required title="Masukkan email yang valid">
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="nama@email.com">
+                            <div class="invalid-feedback" id="error-email">
+                                Format email tidak valid.
+                            </div>
                         </div>
                         
                         <div class="col-md-6">
-                            <label class="form-label">No. Telepon / WA <span class="text-danger">*</span></label>
-                            <input type="tel" class="form-control" id="telepon" name="telepon" required pattern="[0-9]{10,15}"  title="Masukkan nomor telepon yang valid (hanya angka, 10-15 digit)">
+                            <div class="d-flex align-items-center mb-2">
+                                <label class="form-label mb-0 me-2" for="telepon">
+                                    No. Telepon Whatsapp <span class="text-danger">*</span>
+                                </label>
+                                <a tabindex="0" 
+                                    class="btn btn-sm btn-outline-info rounded-pill py-0 px-2" 
+                                    role="button" 
+                                    data-bs-toggle="popover" 
+                                    data-bs-trigger="focus" 
+                                    data-bs-html="true"
+                                    title="<i class='bi bi-whatsapp text-success'></i> Informasi Kontak"
+                                    data-bs-content="<div class='mb-2 small'><span class='text-danger fw-bold'><i class='bi bi-exclamation-circle-fill'></i> Penting:</span> Pastikan nomor ini <b>terhubung dengan WhatsApp</b>.</div><p class='mb-2 small'>Kami akan mengirimkan <b>Pengumuman Seleksi</b> melalui nomor ini.</p><div class='p-2 bg-light rounded border'><small class='text-muted d-block'>Official Contact Center:</small><strong class='text-dark'><i class='bi bi-shield-check text-primary'></i> 0821-2553-7119</strong></div>">
+                                    <i class="bi bi-info-circle-fill"></i> Info Penting
+                                </a>
+                            </div>
+                            <input type="tel" class="form-control" id="telepon" name="telepon" required placeholder="0812xxxxxxxx">
+                            <div class="invalid-feedback" id="error-telepon">
+                                No. Telepon harus angka (10-15 digit).
+                            </div>
                         </div>
                     </div>
                     
-                    <!-- Informasi magang -->
                     <h6 class="mb-3 text-secondary">Informasi Magang</h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
@@ -73,7 +95,7 @@
                             <input type="text" class="form-control" id="posisi" name="posisi" readonly>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Departemen Tujuan <span class="text-danger">*</span></label>
+                            <label class="form-label">Substansi Tujuan <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="departemen" name="departemen" readonly>
                         </div>
                         <div class="col-md-4">
@@ -86,57 +108,52 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Durasi (bulan) <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="durasi" name="durasi" min="3" max="12" required readonly>
-                            <div class="invalid-feedback">
-                                Durasi magang minimal 3 bulan dan maksimal 12 bulan.
-                            </div>
+                            <input type="number" class="form-control" id="durasi" name="durasi" required readonly>
                         </div>
                     </div>
                     
-                    <!-- Dokumen upload -->
                     <h6 class="mb-3 text-secondary">Upload Dokumen Pendukung</h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label">Curriculum Vitae (CV) <span class="text-danger">*</span></label>
                             <input type="file" class="form-control" id="cv" name="cv" accept=".pdf" required>
-                            <small class="form-text text-muted">Format yang diterima: PDF. Ukuran Maksimal: 2MB</small>
+                            <small class="form-text text-muted">Format: PDF. Max: 2MB</small>
+                            <div class="invalid-feedback" id="error-cv"></div>
                         </div>
+
                         <div class="col-md-6">
-                            <label class="form-label">Surat Pengantar / Rekomendasi Kampus <span class="text-danger">(Wajib untuk Mahasiswa)</span></label>
-                            <input type="file" class="form-control" id="surat" name="surat" accept=".pdf">
-                            <small class="form-text text-muted">Format yang diterima: PDF. Ukuran Maksimal: 2MB</small>
+                            <label class="form-label">Surat Pengantar / Rekomendasi Kampus <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control" id="surat" name="surat" accept=".pdf" required>
+                            <small class="form-text text-muted">Format: PDF. Max: 2MB</small>
+                            <div class="invalid-feedback" id="error-surat"></div>
                         </div>
+
                         <div class="col-md-6">
-                            <label class="form-label">Transkrip Nilai <span class="text-danger">*</span></label>
-                            <input type="file" class="form-control" id="transkrip" name="transkrip" accept=".pdf" required>
-                            <small class="form-text text-muted">Format yang diterima: PDF. Ukuran Maksimal: 2MB</small>
+                            <label class="form-label">KTP / Kartu Identitas (Opsional)</label>
+                            <input type="file" class="form-control" id="ktp" name="ktp" accept=".pdf,.jpg,.jpeg,.png">
+                            <small class="form-text text-muted">Format: PDF, PNG, JPG. Max: 2MB</small>
+                            <div class="invalid-feedback" id="error-ktp"></div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">KTP / Kartu Identitas <span class="text-danger">*</span></label>
-                            <input type="file" class="form-control" id="ktp" name="ktp" accept=".pdf,.jpg,.jpeg,.png" required>
-                            <small class="form-text text-muted">Format yang diterima: PDF, PNG, JPG, JPEG. Ukuran Maksimal: 2MB</small>
-                        </div>
+
                         <div class="col-md-6">
                             <label class="form-label">Pas Foto (3x4) <span class="text-danger">*</span></label>
                             <input type="file" class="form-control" id="foto" name="foto" accept=".jpg,.jpeg,.png" required>
-                            <small class="form-text text-muted">Format yang diterima: PNG, JPG, JPEG. Ukuran Maksimal: 2MB</small>
-                            <div class="invalid-feedback" id="foto-feedback">
-                                Rasio foto harus 3x4. Silakan unggah ulang.
-                            </div>
-                        </div>
+                            <small class="form-text text-muted">Format: PNG, JPG. Max: 2MB</small>
+                            <div class="invalid-feedback" id="foto-feedback"></div> </div>
+
                         <div class="col-md-6">
-                            <label class="form-label">KTM / Kartu Tanda Mahasiswa <span class="text-danger">(Wajib untuk Mahasiswa)</span></label>
+                            <label class="form-label">KTM / Kartu Tanda Mahasiswa <span class="text-danger">(Wajib Untuk Mahasiswa)</span></label>
                             <input type="file" class="form-control" id="ktm" name="ktm" accept=".jpg,.jpeg,.png">
-                            <small class="form-text text-muted">Format yang diterima: PNG, JPG, JPEG. Ukuran Maksimal: 2MB</small>
+                            <small class="form-text text-muted">Format: PNG, JPG, JPEG. Max: 2MB</small>
+                            <div class="invalid-feedback" id="error-ktm"></div>
                         </div>
-                        <div class="col-md-12">
+
+                        <div class="col-md-6">
                             <label class="form-label">Link Portofolio (Opsional)</label>
                             <input type="url" class="form-control" id="link" name="link">
                         </div>
                     </div>
-					<input type="hidden" name="lowongan_id" id="inputLowonganId" value="">
                     
-                    <!-- Tombol -->
                     <div class="d-flex justify-content-end gap-2 mt-4">
                         <button type="reset" class="btn btn-outline-secondary">Reset</button>
                         <button type="submit" class="btn btn-primary">Kirim Lamaran</button>
@@ -182,85 +199,104 @@
         </div>
     </div>
 
+    <!-- Modal Consent (Persetujuan User)  -->
+    <div class="modal fade" id="consentModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg"> <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-light border-0">
+                    <h5 class="modal-title fw-bold text-primary">
+                        <i class="bi bi-shield-lock-fill me-2"></i>Persetujuan Penggunaan Data
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-info border-0 d-flex align-items-center mb-3">
+                        <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                        <small>Sebelum melanjutkan, mohon baca dan setujui ketentuan privasi data berikut.</small>
+                    </div>
+                    
+                    <div class="terms-scroll-box border rounded p-3 bg-white mb-3" style="max-height: 250px; overflow-y: auto;">
+                        <h6 class="fw-bold">1. Pengumpulan Data</h6>
+                        <p class="small text-muted mb-2">
+                            Dengan mengirimkan formulir ini, Anda memberikan izin kepada <strong>Biro Umum & PBJ</strong> untuk mengumpulkan, menyimpan, dan memproses data pribadi Anda (termasuk Nama, NIM, No. Telepon, dan Dokumen Pendukung) semata-mata untuk keperluan <strong>Seleksi Program Magang</strong>.
+                        </p>
+
+                        <h6 class="fw-bold">2. Keamanan Data</h6>
+                        <p class="small text-muted mb-2">
+                            Kami berkomitmen menjaga kerahasiaan data Anda. Data tidak akan disebarluaskan, dijual, atau diberikan kepada pihak ketiga di luar keperluan administrasi internal kementerian.
+                        </p>
+
+                        <h6 class="fw-bold">3. Verifikasi & Integritas</h6>
+                        <p class="small text-muted mb-2">
+                            Anda menyatakan bahwa seluruh dokumen dan informasi yang diunggah adalah <strong>benar, asli, dan dapat dipertanggungjawabkan</strong>. Pemalsuan dokumen dapat mengakibatkan diskualifikasi atau sanksi sesuai ketentuan yang berlaku.
+                        </p>
+
+                        <h6 class="fw-bold">4. Komunikasi</h6>
+                        <p class="small text-muted mb-0">
+                            Anda menyetujui untuk dihubungi melalui WhatsApp atau Email yang terdaftar terkait proses seleksi dan wawancara.
+                        </p>
+                    </div>
+
+                    <div class="p-3 bg-light rounded border d-flex justify-content-between align-items-center mt-3">
+                    <label class="form-check-label small user-select-none me-3" for="agreeCheck" style="cursor: pointer;">
+                        Saya telah membaca, memahami, dan <strong>menyetujui</strong> seluruh ketentuan di atas serta menyatakan data yang saya isi adalah benar.
+                    </label>
+                    
+                    <input class="form-check-input m-0" type="checkbox" id="agreeCheck" 
+                        style="width: 1.5em; height: 1.5em; cursor: pointer; border-color: #0d6efd;">
+                </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary px-4 disabled-btn" id="btnFinalSubmit" disabled>
+                        <i class="bi bi-send-fill me-2"></i>Kirim Lamaran
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<footer class="text-center py-3 text-muted small">
+    © 2025 Biro Umum & PBJ — Formulir Pendaftaran Magang
+</footer>
     
-    <footer class="text-center py-3 text-muted small">
-        © 2025 Biro Umum & PBJ — Formulir Pendaftaran Magang
-    </footer>
-    
-    <script src="assets-user/bootstrap/bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('assets-user/bootstrap/bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.id.min.js" charset="UTF-8"></script>
-    <script src="assets-user/js/applyform.js"></script>
+<script src="{{ asset('assets-user/js/applyform.js') }}?v=1.0.1"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-    
-    // 1. Efek Fade-in Halaman
-    requestAnimationFrame(() => {
-        document.body.classList.add("fade-in");
-    });
-
-    // 2. Mengisi Data Form Otomatis dari LocalStorage
-    // Ambil data yang disimpan saat klik tombol 'Detail' di halaman sebelumnya
-    const id = localStorage.getItem("lowonganId");
-    const posisi = localStorage.getItem("posisiDilamar");
-    const dept = localStorage.getItem("departemenTujuan");
-
-    // Masukkan ke input field jika elemennya ada
-    const inputId = document.getElementById("inputLowonganId");
-    const inputPosisi = document.getElementById("posisi");
-    const inputDept = document.getElementById("departemen");
-
-    if (id && inputId) inputId.value = id;
-    if (posisi && inputPosisi) inputPosisi.value = posisi;
-    if (dept && inputDept) inputDept.value = dept;
-
-    // 3. Logika Tombol Reset / Batal
-    const resetBtn = document.querySelector('button[type="reset"]');
-    const confirmModalEl = document.getElementById("confirmResetModal");
-    
-    // Cek apakah elemen modal dan tombol ada untuk mencegah error
-    if (resetBtn && confirmModalEl) {
-        const confirmModal = new bootstrap.Modal(confirmModalEl);
-        const confirmYesBtn = document.getElementById("confirmYesBtn");
-
-        resetBtn.addEventListener("click", (e) => {
-            e.preventDefault();
-            confirmModal.show();
-        });
-
-        confirmYesBtn.addEventListener("click", () => {
-            confirmModal.hide();
-            // Efek transisi keluar
-            document.body.style.transition = "opacity 0.5s ease";
-            document.body.style.opacity = 0;
-
-            setTimeout(() => {
-                // Kembali ke halaman list lowongan
-                window.location.href = "/joblist"; 
-            }, 500);
-        });
-    }
-});
-</script>
-
-<script>
+    // Animasi Fade In
     document.addEventListener("DOMContentLoaded", () => {
-        // Cek session success dari Laravel Controller
-        @if(session('success'))
-            var successModalEl = document.getElementById('successModal');
-            if(successModalEl){
-                var successModal = new bootstrap.Modal(successModalEl);
-                successModal.show();
-            }
-        @endif
+        requestAnimationFrame(() => {
+            document.body.classList.add("fade-in");
+        });
     });
-</script>
 
-<script>
+    // === LOGIKA MODAL SUKSES (HYBRID SESSION + LOCALSTORAGE) ===
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        var modalEl = document.getElementById('successModal');
+        
+        // Cek 1: Apakah ada session dari Laravel? (Cara normal)
+        var hasSession = @json(session('success') ? true : false);
+        
+        // Cek 2: Apakah ada bendera di LocalStorage? (Cara backup jika redirect error)
+        var hasLocalFlag = localStorage.getItem('lamaran_berhasil_dikirim');
+
+        if (modalEl && (hasSession || hasLocalFlag)) {
+            // Tampilkan Modal
+            var myModal = new bootstrap.Modal(modalEl, {
+                backdrop: 'static',
+                keyboard: false
+            });
+            myModal.show();
+
+            // PENTING: Hapus bendera LocalStorage agar modal tidak muncul terus saat refresh
+            localStorage.removeItem('lamaran_berhasil_dikirim');
+        }
+    });
+
+    // Fix untuk tombol Back browser (BFCache)
     window.addEventListener('pageshow', function (event) {
-        // Jika halaman dimuat dari cache (misal user tekan tombol back), paksa reload
-        // agar form reset dan data fresh.
         if (event.persisted) {
-            console.log('Reloading from BFCache...');
             window.location.reload(); 
         }
     });

@@ -13,8 +13,22 @@ class MagangApplication extends Model
 
     //nama field di database
     protected $fillable = [
-        'lowongan_id','nama', 'nim', 'universitas', 'program_studi', 'email', 'no_telepon',
-        'posisi_dilamar', 'departemen', 'tanggal_mulai', 'tanggal_selesai', 'durasi_bulan',
-        'file_cv', 'file_surat_rekomendasi', 'file_transkrip', 'file_ktp', 'file_foto', 'file_ktm','link_porto','status'
+        'lowongan_id', 
+        'nama', 
+        'nim', 
+        'universitas', 
+        'program_studi', 
+        'email', 
+        'no_telepon', 
+        'departemen', 
+        'tanggal_mulai', 
+        'tanggal_selesai', 
+        'durasi_bulan',
+        'file_cv', 
+        'file_surat_rekomendasi', 
+        'file_foto', 
+        'file_ktm', 
+        'file_ktp', 
+        'link_porto'
     ]; 
 }
