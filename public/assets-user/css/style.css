@@ -1,5 +1,5 @@
 /* === STYLE DASAR === */
-<<<<<<< HEAD body {
+body {
   font-family: 'Poppins', sans-serif;
   background-color: #f8f9fa;
 }
@@ -326,8 +326,7 @@ body {
 }
 
 .badge-scroll-container {
-  <<<<<<< HEAD max-width: 100%;
-  =======>>>>>>>f273ed9042143d4bcb55b63a7cd5a36423fc3525
+  max-width: 100%;
   /* Mengizinkan scroll ke samping */
   overflow-x: auto;
 

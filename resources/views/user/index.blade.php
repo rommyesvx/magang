@@ -8,22 +8,14 @@
   <meta http-equiv="Expires" content="0">
   <title>Program Magang - Biro Umum dan Pengadaan Barang dan Jasa</title>
   <link rel="icon" type="image/x-icon" href="{{ asset('assets-user/images/logo.png') }}">
-<<<<<<< HEAD
   <link rel="stylesheet" href="{{ asset('assets-user/bootstrap/bootstrap-5.0.2-dist/css/bootstrap.min.css') }}">
-=======
-  <link rel="stylesheet" href="assets-user/bootstrap/bootstrap-5.0.2-dist/css/bootstrap.min.css">
->>>>>>> f273ed9042143d4bcb55b63a7cd5a36423fc3525
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
   <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
 
-<<<<<<< HEAD
   <link rel="stylesheet" href="{{ asset('assets-user/css/style.css') }}?v=1.0.2">
-=======
-  <link rel="stylesheet" href="assets-user/css/style.css">
->>>>>>> f273ed9042143d4bcb55b63a7cd5a36423fc3525
 </head>
 
 <body>
@@ -100,7 +92,7 @@
     <div class="mt-5 pt-4">
       
       <div class="text-center mb-5" data-aos="fade-up">
-        <h3 class="fw-bold text-primary">Posisi yang Sedang Hiring</h3>
+        <h3 class="fw-bold text-primary">Posisi yang Sedang Buka</h3>
         <p class="text-muted">
         Pilih tantanganmu hari ini. Tersedia untuk berbagai jurusan dan jenjang pendidikan.
         </p>
